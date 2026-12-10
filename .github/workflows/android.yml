@@ -21,11 +21,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK
+      - name: Install Android SDK
         run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
           sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Prepare project
@@ -36,7 +34,7 @@ jobs:
       - name: Build APK
         working-directory: "./game arrow"
         run: |
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
