@@ -25,6 +25,7 @@ jobs:
         shell: bash
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
+
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)
 
           if [ -z "$SDKMANAGER" ]; then
@@ -33,7 +34,6 @@ jobs:
           fi
 
           echo "SDK Manager found: $SDKMANAGER"
-          chmod +x "$SDKMANAGER"
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
 
@@ -41,15 +41,33 @@ jobs:
         shell: bash
         run: |
           yes | "$SDKMANAGER" --licenses || true
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+          "$SDKMANAGER" --install \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0"
 
       - name: Prepare project
         working-directory: "./game arrow"
+        shell: bash
         run: |
           chmod +x gradlew
 
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
       - name: Build APK
         working-directory: "./game arrow"
+        shell: bash
         run: |
           ./gradlew assembleDebug --stacktrace
 
@@ -59,3 +77,4 @@ jobs:
           name: MALIX-ARROW-APK
           path: "game arrow/app/build/outputs/apk/debug/*.apk"
           if-no-files-found: error
+
