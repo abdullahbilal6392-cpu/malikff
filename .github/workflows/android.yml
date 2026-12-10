@@ -26,29 +26,21 @@ jobs:
 
       - name: Install SDK
         run: |
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Prepare project
-        working-directory: game arrow
+        working-directory: "./game arrow"
         run: |
           chmod +x gradlew
-          if [ ! -f debug.keystore ]; then
-            keytool -genkeypair -v \
-              -keystore debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA -keysize 2048 \
-              -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
-          fi
 
       - name: Build APK
-        working-directory: game arrow
-        run: ./gradlew assembleDebug
+        working-directory: "./game arrow"
+        run: |
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: MALIX-ARROW-APK
-          path: game arrow/app/build/outputs/apk/debug/*.apk
+          path: "game arrow/app/build/outputs/apk/debug/*.apk"
+          if-no-files-found: error
