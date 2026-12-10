@@ -1,0 +1,6 @@
+{
+  "name": "Malix Arrow",
+  "description": "An original tactile arrow-unblocking logic puzzle game with rotating arrows, deflector prisms, daily challenges, and offline progression.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
